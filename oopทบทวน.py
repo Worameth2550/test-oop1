@@ -1,41 +1,55 @@
-class Bestiary:
+class locker:
+    def __init__(self, locker_id: str, size: str):
+        if not locker_id.strip() or not size.strip():
+            raise ValueError("Locker ID and size cannot be empty")
+        self._locker_id = locker_id
+        self._size = size
+        self._status = "Avaliable"
+        self._pin_code : str | None = None
+    @property
+    def locker_id(self):
+        return self._locker_id
+
+    def is_avaliable(self):
+        return self._status == "Avaliable"
+
+    def occupy(self, pin_code: str):
+        if not self.is_avaliable():
+            raise ValueError("Locker is already Occupied")
+        if not pin_code.strip():
+            raise ValueError("pincode cannot empty")
+        self._pin_code = pin_code
+        self._status = "Occupied"
+
+    def return_occupy(self, pin_code: str):
+        if self.is_avaliable():
+            raise ValueError("Locker is aleready empty")
+        if self._pin_code != pin_code:
+            raise ValueError("Incorrect pin code")
+        self._pin_code = None
+        self._status = "Avaliable"
+class locker_bank:
     def __init__(self):
-        self.monster: dict[int, Monster]
-    def add_monster(self, monster:Monster):
-        self.monster[monster.number] = monster
-    def get_monster(self, number:int):
-        if number not in self.Monster:
-            raise KeyError(f"Enemy #{number} was not found.")
-        return self.monster[number]
-class Monster:
-    def __init__(self, name:str, number:int ,drop: list[item_drop]):
-        self.monster_name = name
-        self.number = number
-        self.drop = drop
-    def get_item_drop(self, hero : Hero_level):
-        available_drop = []
-        for drop in self.drop:
-            if drop.is_avaliable_for(hero.level):
-                available_drop.append(drop)
-            return available_drop
+        self._locker : dict[str, locker] = {}
 
-class item_drop:
-    def __init__(self,require_level : int, item_name = str):
-        self.require_level = require_level
-        self.item_name = item_name
+    def add_locker(self, locker:locker):
+        if locker.locker_id in self._locker:
+            raise ValueError(f"Locker {locker.locker_id} has already exits")
+        self._locker[locker.locker_id] = locker
 
-    def is_avaliable_for(self, hero_level:int):
-        if self.require_level is None:
-            return True
-        return hero_level >= self.require_level
+    def deposit(self, locker_id:str, pin_code:str):
+        if locker_id not in self._locker:
+            raise ValueError("Locker not found")
+        self._locker[locker_id].occupy(pin_code)
 
-    def get_display(self):
-        if self.require_level is None:
-            return f"- {self.item_name} (always available)"
-        return f"- {self.item_name} (level {self.required_level})"
+    def pick_up(self, locker_id:str, pin_code:str):
+        if locker_id not in self._locker:
+            raise ValueError("Locker not found")
+        self._locker[locker_id].return_occupy(pin_code)
 
-class Hero_level:
-    def __init__(self, level:int):
-        if level < 1 :
-            print("level at least 1")
-        self.level = level
+    def avaliable_list(self):
+        result: list[locker] = []
+        for locker in self._locker.values():
+            if locker.is_avaliable():
+                result.append(locker)
+        return result
